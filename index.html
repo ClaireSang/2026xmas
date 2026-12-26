@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>聖誕書籍交換 回顧</title>
+<meta name="claude:search" content="聖誕書籍交換的年度回顧頁面，仿 Spotify Wrapped 的全螢幕限時動態風格。依序顯示書籍總數、書的類型、國內外作者比例、參與者男女比與年齡層，最後輸入編號，用開獎動畫揭曉自己拿到的書名。保證不會抽到自己帶來的書。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;--bg:#e9e4da;--tx:#222}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#050505;--tx:#eee}}
+:root[data-theme="dark"]{--bg:#050505;--tx:#eee}
+*,*:before,*:after{box-sizing:inherit}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow:hidden}
+.stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+.phone{position:relative;width:min(100vw,440px);height:min(100dvh,880px);overflow:hidden;color:var(--ink);background:var(--g);transition:background .5s;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+@media (min-width:480px){.phone{border-radius:28px;box-shadow:0 20px 60px rgba(0,0,0,.35)}}
+.pb{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);left:14px;right:14px;display:flex;gap:4px;z-index:3}
+.pb i{flex:1;height:3px;border-radius:2px;position:relative;overflow:hidden}
+.pb i:before{content:"";position:absolute;inset:0;background:var(--ink);opacity:.25}
+.pb b{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--ink)}
+.bgl{position:absolute;inset:0;display:none;pointer-events:none}
+#bgb{background-size:cover;background-position:center;filter:blur(22px);transform:scale(1.15)}
+#bgf{background-size:100% 100%,contain;background-position:0 0,center;background-repeat:no-repeat}
+#sl{position:absolute;inset:0;padding:calc(env(safe-area-inset-top,0px) + 64px) 26px calc(env(safe-area-inset-bottom,0px) + 34px);display:flex;flex-direction:column;justify-content:center;gap:16px}
+#sl>*{animation:up .7s cubic-bezier(.2,.9,.3,1) both;animation-delay:calc(var(--d,0)*.18s)}
+@keyframes up{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+.k{font-size:15px;font-weight:700;letter-spacing:.08em;opacity:.85}
+.h{font-size:clamp(30px,9vw,42px);font-weight:900;line-height:1.18}
+.big{font-size:clamp(96px,32vw,150px);font-weight:900;line-height:.9;letter-spacing:-.04em;display:flex;align-items:baseline;gap:10px}
+.big small{font-size:clamp(28px,8vw,40px);letter-spacing:0}
+.sm{font-size:14px;opacity:.8;font-weight:500}
+.row{display:grid;grid-template-columns:5.2em 1fr 1.6em;gap:10px;align-items:center;font-weight:700;font-size:16px}
+.tr{height:18px;border-radius:9px;background:rgba(127,127,127,.28);overflow:hidden}
+.tr b{display:block;height:100%;width:0;border-radius:9px;background:var(--ink);transition:width 1.1s cubic-bezier(.2,.9,.2,1)}
+.split{display:flex;gap:4px;height:54px}
+.split b{width:0;border-radius:27px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:17px;white-space:nowrap;overflow:hidden;transition:width 1.2s cubic-bezier(.2,.9,.2,1);background:var(--ink);color:var(--bgc)}
+.split b+b{background:rgba(127,127,127,.35);color:var(--ink)}
+.cols{display:flex;align-items:flex-end;gap:10px;height:230px}
+.cols div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;font-weight:800;height:100%}
+.cols i{display:block;width:100%;height:0;border-radius:12px 12px 4px 4px;background:var(--ink);transition:height 1.1s cubic-bezier(.2,.9,.2,1)}
+.cols span{font-size:12px;font-weight:700}
+.sp{display:flex;align-items:flex-end;gap:5px;height:96px}
+.sp i{flex:1;max-width:24px;border-radius:3px;background:var(--ink);height:0;transition:height .9s cubic-bezier(.2,.9,.2,1)}
+#sl>.blob{position:absolute;border-radius:50%;filter:blur(40px);opacity:.55;animation:fl 7s ease-in-out infinite alternate;pointer-events:none}
+@keyframes fl{to{transform:translate(30px,-40px) scale(1.2)}}
+input{font:inherit;font-weight:900;font-size:34px;text-align:center;width:100%;padding:14px;border-radius:18px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;outline:0}
+input:focus{border-color:#1ed760}
+.btn{font:inherit;font-weight:900;font-size:18px;border:0;border-radius:99px;padding:15px;width:100%;background:#1ed760;color:#06140b;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.ghost{background:rgba(255,255,255,.14);color:#fff;font-size:15px;padding:12px}
+.reel{font-size:clamp(26px,8vw,36px);font-weight:900;line-height:1.3;min-height:3.9em;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:22px;background:rgba(255,255,255,.08);padding:20px;word-break:break-all}
+.reel.spin{filter:blur(1.2px);opacity:.85}
+.reel.land{background:#1ed760;color:#06140b;filter:none;opacity:1;animation:land .8s cubic-bezier(.2,1.5,.4,1)}
+@keyframes land{from{transform:scale(.7)}to{transform:none}}
+.tags{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.tags i{font-style:normal;font-weight:700;font-size:14px;border-radius:99px;padding:6px 14px;background:rgba(255,255,255,.16)}
+#cf{position:fixed;inset:0;pointer-events:none;z-index:9}
+</style>
+</head>
+<body>
+<div class="stage"><div class="phone" id="ph"><div class="bgl" id="bgb"></div><div class="bgl" id="bgf"></div><div class="pb" id="pb"></div><div id="sl"></div></div></div>
+<canvas id="cf"></canvas>
+<script>
+/* ===== 設定區：換成真實名單即可（目前是範例資料）===== */
+const CONFIG = {
+  title: "2026 聖誕書籍交換",
+  revealAt: "2026-12-22T00:00:00+08:00", // 開獎時間（台灣時間），到了才能輸入編號開獎
+  seed: "xmas-books-2026",               // 想換一組結果就改這個字串
+  showGiver: false,                       // 開獎時是否顯示這本書是幾號帶來的
+  bgs: ["images/bg1.jpg","images/bg2.jpg","images/bg3.jpg","images/bg4.jpg","images/bg5.jpg",null], // 每一頁的背景圖（依序：開場、總數、類型、國內外、男女比與年齡層、輸入編號），null＝使用預設漸層
+  genderOrder: ["男","女"],
+  ageOrder: ["20–24","25–29","30–34","35+"],
+  people: [ // no=編號、gender=性別、age=年齡層、book=書名、genre=類型、origin=作者（國內/國外）
+    {no:1, gender:"女",age:"25–29",book:"小王子",genre:"小說",origin:"國外"},
+    {no:2, gender:"男",age:"30–34",book:"原子習慣",genre:"心理勵志",origin:"國外"},
+    {no:3, gender:"女",age:"20–24",book:"人類大歷史",genre:"歷史科普",origin:"國外"},
+    {no:4, gender:"男",age:"25–29",book:"房思琪的初戀樂園",genre:"小說",origin:"國內"},
+    {no:5, gender:"女",age:"25–29",book:"被討厭的勇氣",genre:"心理勵志",origin:"國外"},
+    {no:6, gender:"女",age:"20–24",book:"單車失竊記",genre:"小說",origin:"國內"},
+    {no:7, gender:"男",age:"30–34",book:"金錢心理學",genre:"商業理財",origin:"國外"},
+    {no:8, gender:"女",age:"20–24",book:"鬼滅之刃 第1集",genre:"漫畫",origin:"國外"},
+    {no:9, gender:"男",age:"25–29",book:"挪威的森林",genre:"小說",origin:"國外"},
+    {no:10,gender:"女",age:"35+",book:"台灣漫遊錄",genre:"小說",origin:"國內"},
+    {no:11,gender:"女",age:"25–29",book:"蛤蟆先生去看心理師",genre:"心理勵志",origin:"國外"},
+    {no:12,gender:"男",age:"30–34",book:"窮查理的普通常識",genre:"商業理財",origin:"國外"}
+  ]
+};
+/* ===================================================== */
+const P=CONFIG.people,N=P.length,$=id=>document.getElementById(id);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const T=new Date(CONFIG.revealAt).getTime(),PREVIEW=location.hash==="#preview";
+const open=()=>PREVIEW||Date.now()>=T;
+function hash(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}return h>>>0}
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+/* 錯位排列：沒有人抽到自己帶來的書；固定種子，每個人查到的結果都一樣 */
+function draw(){for(let k=0;;k++){const r=rng(hash(CONFIG.seed+":"+k)),a=[...Array(N).keys()];for(let i=N-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}if(a.every((g,i)=>g!==i))return a}}
+const R=N>=2?draw():[];
+
+/* 統計 */
+const tally=(f,order)=>{const m={};P.forEach(p=>m[p[f]]=(m[p[f]]||0)+1);let e=Object.entries(m);return order?e.sort((a,b)=>(order.indexOf(a[0])+99)%99-(order.indexOf(b[0])+99)%99||b[1]-a[1]):e.sort((a,b)=>b[1]-a[1])};
+const genres=tally("genre"),origin=tally("origin",["國內","國外"]),gender=tally("gender",CONFIG.genderOrder),ages=tally("age",CONFIG.ageOrder);
+const pct=(arr)=>{const t=arr.reduce((s,x)=>s+x[1],0),o=arr.map(x=>Math.round(x[1]*100/t));o[o.length-1]+=100-o.reduce((s,x)=>s+x,0);return o};
+const fmtT=ms=>{const s=Math.max(0,Math.floor(ms/1000)),d=Math.floor(s/86400);return(d?d+" 天 ":"")+[Math.floor(s%86400/3600),Math.floor(s%3600/60),s%60].map(v=>String(v).padStart(2,"0")).join(":")};
+
+/* 各頁（g=背景、ink=文字色）*/
+const S=[
+ {g:"linear-gradient(155deg,#12081f,#3d0f4a 55%,#d6336c)",ink:"#fff",fit:1,h:()=>
+  '<div style="max-width:220px;margin:0 auto 30px;text-align:center;display:flex;flex-direction:column;gap:8px;text-shadow:0 2px 10px rgba(0,0,0,.7)"><div class="k" style="font-size:13px">'+esc(CONFIG.title)+'</div><div class="h" style="font-size:26px">來看看大家<br>帶來了什麼書</div><div class="sm" id="cdl" style="font-size:12px"></div><div class="sm" style="font-size:12px">點右側繼續 ›</div></div>'},
+ {g:"linear-gradient(160deg,#1ed760,#0b8f3d)",ink:"#0b0b0b",bgc:"#1ed760",h:()=>
+  '<div class="k">今年，我們一共交換了</div><div class="big"><span data-c="'+N+'">0</span><small>本書</small></div><div class="sp" id="sp">'+P.map((_,i)=>'<i data-h="'+(35+(i*37)%60)+'%"></i>').join("")+'</div><div class="sm">每一本，都有一位讀者想分享給你</div>'},
+ {g:"linear-gradient(160deg,#6a11cb,#d946ef)",ink:"#fff",h:()=>{const m=genres[0][1];return '<div class="k">書的類型</div><div class="h">「'+esc(genres[0][0])+'」<br>最受歡迎</div>'+genres.slice(0,5).map(([n,c])=>'<div class="row"><span>'+esc(n)+'</span><div class="tr"><b data-w="'+c*100/m+'%"></b></div><span>'+c+'</span></div>').join("")+'<div class="sm">共 '+genres.length+' 種類型</div>'}},
+ {g:"linear-gradient(160deg,#ffb347,#ffe259)",ink:"#1a1200",bgc:"#ffe259",h:()=>{const p=pct(origin);return '<div class="k">作者來自哪裡</div><div class="h">'+origin.map(o=>o[0]).join(" vs ")+'</div><div class="big" style="font-size:clamp(70px,24vw,110px)">'+origin.map((o,i)=>'<span><span data-c="'+p[i]+'">0</span>%</span>').join('<small>/</small>')+'</div><div class="split">'+origin.map((o,i)=>'<b data-w="'+p[i]+'%">'+esc(o[0])+' '+o[1]+'</b>').join("")+'</div><div class="sm">'+esc(origin[0][0])+'作者的書佔了 '+p[0]+'%</div>'}},
+ {g:"linear-gradient(160deg,#1d4ed8,#22d3ee)",ink:"#fff",bgc:"#1d4ed8",h:()=>{
+  const p=pct(gender),m=Math.max(...ages.map(a=>a[1])),top=[...ages].sort((a,b)=>b[1]-a[1])[0];
+  return '<div class="k">參與者組成</div>'+
+  '<div class="k" style="margin-top:6px">男女比</div><div class="big" style="font-size:clamp(52px,16vw,72px)">'+gender.map(g=>g[1]).join('<small>:</small>')+'</div><div class="split" style="height:44px">'+gender.map((g,i)=>'<b data-w="'+p[i]+'%">'+esc(g[0])+' '+p[i]+'%</b>').join("")+'</div>'+
+  '<div class="k" style="margin-top:12px">年齡層・最多的是 '+esc(top[0])+' 歲</div><div class="cols" style="height:170px">'+ages.map(([n,c])=>'<div>'+c+'<i data-h="'+Math.max(6,c*100/m*.8)+'%"></i><span>'+esc(n)+'</span></div>').join("")+'</div>'}},
+ {g:"linear-gradient(160deg,#0f1f17,#143d2a)",ink:"#fff",final:1,h:()=>
+  '<div class="k">最後一步</div><div class="h">輸入你的編號<br>揭曉你拿到的書</div><input id="no" inputmode="numeric" maxlength="3" placeholder="編號"><button class="btn" id="go">開獎</button><div class="sm" id="msg" style="text-align:center"></div>'}
+];
+
+let cur=0,t0=0,paused=false,pa=0,pst=0,drawing=false;const DUR=5200;
+function render(){
+  const s=S[cur],ph=$("ph"),bi=CONFIG.bgs&&CONFIG.bgs[cur];const fit=!!(s.fit&&bi);["bgb","bgf"].forEach(k=>$(k).style.display=fit?"block":"none");if(fit){$("bgb").style.backgroundImage="linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.35)),url("+bi+")";$("bgf").style.backgroundImage="radial-gradient(ellipse 150px 120px at 50% 50%,rgba(0,0,0,.5),rgba(0,0,0,0)),url("+bi+")"}ph.style.setProperty("--g",bi&&!fit?"linear-gradient("+(s.ov||"rgba(0,0,0,.45),rgba(0,0,0,.72)")+"),url("+bi+") center/cover no-repeat":s.g);ph.style.setProperty("--ink",bi?"#fff":s.ink);ph.style.setProperty("--bgc",bi?"#111":(s.bgc||"#fff"));
+  $("sl").innerHTML=s.h();
+  $("pb").innerHTML=S.map(()=>"<i><b></b></i>").join("");
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    document.querySelectorAll("[data-w]").forEach(e=>e.style.width=e.dataset.w);
+    document.querySelectorAll("[data-h]").forEach(e=>e.style.height=e.dataset.h);
+    document.querySelectorAll("[data-c]").forEach(e=>{const v=+e.dataset.c,a=performance.now();(function f(n){const k=Math.min(1,(n-a)/1300);e.textContent=Math.round(v*(1-Math.pow(1-k,3)));k<1&&requestAnimationFrame(f)})(a)});
+  }));
+  if(s.final)bindFinal();
+}
+function go(i){cur=Math.max(0,Math.min(S.length-1,i));t0=performance.now();pa=0;render()}
+(function loop(now){
+  if(!paused&&!drawing&&cur<S.length-1){const p=Math.min(1,(now-t0-pa)/DUR);bars(p);if(p>=1)go(cur+1)}else bars(cur===S.length-1?1:null);
+  requestAnimationFrame(loop)
+})(performance.now());
+function bars(p){const b=document.querySelectorAll("#pb b");b.forEach((e,j)=>{if(j<cur)e.style.width="100%";else if(j===cur&&p!==null)e.style.width=p*100+"%";else if(j>cur)e.style.width="0"})}
+let dn=0;
+$("ph").addEventListener("pointerdown",e=>{dn=performance.now();if(!paused){paused=true;pst=dn}});
+$("ph").addEventListener("pointerup",e=>{
+  paused=false;pa+=performance.now()-pst;
+  if(performance.now()-dn<250&&!e.target.closest("input,button")&&!drawing){const r=$("ph").getBoundingClientRect();const nx=(e.clientX-r.left)<r.width*.33?cur-1:cur+1;if(nx>=0&&nx<S.length&&nx!==cur)go(nx)}
+});
+$("ph").addEventListener("pointercancel",()=>{paused=false});
+
+/* 最後一頁：輸入編號開獎 */
+function bindFinal(){
+  const g=$("go"),m=$("msg"),inp=$("no");
+  const upd=()=>{if(!g)return;const ok=open();g.disabled=!ok;inp.disabled=!ok;m.textContent=ok?"":"🔒 開獎時間 "+new Date(T).toLocaleString("zh-TW",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false})+"，倒數 "+fmtT(T-Date.now())};
+  upd();g._t=setInterval(()=>{if(!document.body.contains(g)){clearInterval(g._t);return}upd()},500);
+  const run=()=>{const v=inp.value.trim(),i=P.findIndex(p=>String(p.no)===v);if(!v)return;if(i<0){m.textContent="找不到編號 "+v+"，請再確認一次";return}reveal(i)};
+  g.onclick=run;inp.onkeydown=e=>{if(e.key==="Enter")run()};
+}
+async function reveal(i){
+  if(drawing)return;drawing=true;const b=P[R[i]],sl=$("sl");
+  sl.innerHTML='<div class="k" style="text-align:center">編號 '+esc(P[i].no)+' 號</div><div class="h" style="text-align:center" id="tt">正在幫你抽書…</div><div class="reel spin" id="rl">📚</div><div id="ex"></div>';
+  let d=55,last="";const rl=$("rl");
+  while(d<340){let t;do{t=P[Math.floor(Math.random()*N)].book}while(t===last);last=t;rl.textContent="《"+t+"》";await sleep(d);d*=1.1}
+  rl.textContent="《"+b.book+"》";rl.className="reel land";$("tt").textContent="你拿到的是";burst(innerWidth/2,innerHeight*.45,150);
+  $("ex").innerHTML='<div class="tags"><i>'+esc(b.genre)+'</i><i>'+esc(b.origin)+'作者</i>'+(CONFIG.showGiver?'<i>'+esc(b.no)+' 號帶來</i>':'')+'</div><div style="display:grid;gap:10px;margin-top:18px"><button class="btn ghost" id="a1">再看一次動畫</button><button class="btn ghost" id="a2">換個編號</button><button class="btn ghost" id="a3">重看回顧</button></div>';
+  $("a1").onclick=()=>{drawing=false;reveal(i)};$("a2").onclick=()=>{drawing=false;go(S.length-1)};$("a3").onclick=()=>{drawing=false;go(0)};
+  drawing=false;
+}
+
+/* 倒數字樣 */
+setInterval(()=>{const e=$("cdl");if(e)e.textContent=open()?"已可開獎，翻到最後一頁輸入編號":"距離開獎 "+fmtT(T-Date.now())},500);
+
+/* 彩帶 */
+const cv=$("cf"),cx=cv.getContext("2d");let W,H,cf=[];
+function size(){W=cv.width=innerWidth;H=cv.height=innerHeight}size();addEventListener("resize",size);
+function burst(x,y,n){const cs=["#1ed760","#ff5fa2","#ffe259","#ffffff","#22d3ee"];for(let i=0;i<n;i++){const a=Math.random()*6.283,v=4+Math.random()*9;cf.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-4,c:cs[i%5],l:90+Math.random()*40,w:5+Math.random()*5})}}
+(function lp(){cx.clearRect(0,0,W,H);cf=cf.filter(p=>p.l-->0);cf.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.3;p.vx*=.99;cx.fillStyle=p.c;cx.fillRect(p.x,p.y,p.w,p.w*1.6)});requestAnimationFrame(lp)})();
+
+if(N<2)$("sl").innerHTML='<div class="h">至少需要 2 位參加者</div>';else go(0);
+</script>
+</body>
+</html>

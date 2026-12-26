@@ -21,7 +21,8 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font-family:
 .pb b{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--ink)}
 .bgl{position:absolute;inset:0;display:none;pointer-events:none}
 #bgb{background-size:cover;background-position:center;filter:blur(22px);transform:scale(1.15)}
-#bgf{background-size:100% 100%,contain;background-position:0 0,center;background-repeat:no-repeat}
+#bgb{display:none!important}
+#bgf{background-size:100% 100%,cover;background-position:0 0,50% 50%;background-repeat:no-repeat}
 #sl{position:absolute;inset:0;padding:calc(env(safe-area-inset-top,0px) + 64px) 26px calc(env(safe-area-inset-bottom,0px) + 34px);display:flex;flex-direction:column;justify-content:center;gap:16px}
 #sl>*{animation:up .7s cubic-bezier(.2,.9,.3,1) both;animation-delay:calc(var(--d,0)*.18s)}
 @keyframes up{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}

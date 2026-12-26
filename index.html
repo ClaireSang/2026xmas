@@ -35,7 +35,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font-family:
 .tr{height:18px;border-radius:9px;background:rgba(127,127,127,.28);overflow:hidden}
 .tr b{display:block;height:100%;width:0;border-radius:9px;background:var(--ink);transition:width 1.1s cubic-bezier(.2,.9,.2,1)}
 .split{display:flex;gap:4px;height:54px}
-.split b{width:0;border-radius:27px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:17px;white-space:nowrap;overflow:hidden;transition:width 1.2s cubic-bezier(.2,.9,.2,1);background:var(--ink);color:var(--bgc)}
+.split b{min-width:64px;padding:0 8px;width:0;border-radius:27px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:17px;white-space:nowrap;overflow:hidden;transition:width 1.2s cubic-bezier(.2,.9,.2,1);background:var(--ink);color:var(--bgc)}
 .split b+b{background:rgba(127,127,127,.35);color:var(--ink)}
 .cols{display:flex;align-items:flex-end;gap:10px;height:230px}
 .cols div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;font-weight:800;height:100%}
@@ -70,21 +70,22 @@ const CONFIG = {
   seed: "xmas-books-2026",               // 想換一組結果就改這個字串
   showGiver: false,                       // 開獎時是否顯示這本書是幾號帶來的
   bgs: ["images/bg1.jpg","images/bg2.jpg","images/bg3.jpg","images/bg4.jpg","images/bg5.jpg",null], // 每一頁的背景圖（依序：開場、總數、類型、國內外、男女比與年齡層、輸入編號），null＝使用預設漸層
+  ageStep: 5,                             // 年齡層級距（歲）
   genderOrder: ["男","女"],
-  ageOrder: ["20–24","25–29","30–34","35+"],
-  people: [ // no=編號、gender=性別、age=年齡層、book=書名、genre=類型、origin=作者（國內/國外）
-    {no:1, gender:"女",age:"25–29",book:"小王子",genre:"小說",origin:"國外"},
-    {no:2, gender:"男",age:"30–34",book:"原子習慣",genre:"心理勵志",origin:"國外"},
-    {no:3, gender:"女",age:"20–24",book:"人類大歷史",genre:"歷史科普",origin:"國外"},
-    {no:4, gender:"男",age:"25–29",book:"房思琪的初戀樂園",genre:"小說",origin:"國內"},
-    {no:5, gender:"女",age:"25–29",book:"被討厭的勇氣",genre:"心理勵志",origin:"國外"},
-    {no:6, gender:"女",age:"20–24",book:"單車失竊記",genre:"小說",origin:"國內"},
-    {no:7, gender:"男",age:"30–34",book:"金錢心理學",genre:"商業理財",origin:"國外"},
-    {no:8, gender:"女",age:"20–24",book:"鬼滅之刃 第1集",genre:"漫畫",origin:"國外"},
-    {no:9, gender:"男",age:"25–29",book:"挪威的森林",genre:"小說",origin:"國外"},
-    {no:10,gender:"女",age:"35+",book:"台灣漫遊錄",genre:"小說",origin:"國內"},
-    {no:11,gender:"女",age:"25–29",book:"蛤蟆先生去看心理師",genre:"心理勵志",origin:"國外"},
-    {no:12,gender:"男",age:"30–34",book:"窮查理的普通常識",genre:"商業理財",origin:"國外"}
+  people: [ // no=編號、age=年齡、gender=性別（沒填就不顯示男女比）、books=[{t:書名, g:[類型], o:華文（台灣、大陸）或 翻譯（其他），不確定先填 null 會顯示待確認}]
+    {no:1, gender:"女", age:29, books:[{t:"天鵝與蝙蝠",g:["小說"],o:"翻譯"}]},
+    {no:2, gender:"女", age:36, books:[{t:"在無力的日子裡，夢想是你堅強的理由",g:["繪本","個人成長"],o:"翻譯"}]},
+    {no:3, gender:"女", age:30, books:[{t:"昨年",g:["小說"],o:"翻譯"}]},
+    {no:4, gender:"女", age:36, books:[{t:"是花季的關係",g:["小說"],o:"華文"}]},
+    {no:5, gender:"女", age:25, books:[{t:"徬徨少年時",g:["文學"],o:"翻譯"}]},
+    {no:6, gender:"女", age:29, books:[{t:"撒哈拉的故事",g:["散文"],o:"華文"}]},
+    {no:7, gender:"女", age:33, books:[{t:"今天，你會有好事發生",g:["散文","個人成長"],o:"華文"}]},
+    {no:8, gender:"女", age:33, books:[{t:"北歐時間：世界第一幸福國度教會我的事",g:["個人成長"],o:"翻譯"}]},
+    {no:9, gender:"女", age:40, books:[{t:"心靜，致富：吸引財富最強大的力量，從困境到夢想成真的秘徑",g:["商業理財"],o:"翻譯"},{t:"蛋糕與西點",g:["烘焙食譜"],o:"華文"}]},
+    {no:10, gender:"女", age:39, books:[{t:"紅龜粿",g:["兒童繪本"],o:"華文"},{t:"獅子一起去上學",g:["兒童繪本"],o:"翻譯"}]},
+    {no:11, gender:"女", age:28, books:[{t:"逃避自由",g:["心理學"],o:"翻譯"}]},
+    {no:12, gender:"男", age:32, books:[{t:"火車",g:["小說"],o:"翻譯"}]},
+    {no:13, gender:"女", age:24, books:[{t:"人生只有兩件事，關你屁事和關我屁事",g:["心理勵志"],o:"華文"}]}
   ]
 };
 /* ===================================================== */
@@ -100,8 +101,14 @@ function draw(){for(let k=0;;k++){const r=rng(hash(CONFIG.seed+":"+k)),a=[...Arr
 const R=N>=2?draw():[];
 
 /* 統計 */
-const tally=(f,order)=>{const m={};P.forEach(p=>m[p[f]]=(m[p[f]]||0)+1);let e=Object.entries(m);return order?e.sort((a,b)=>(order.indexOf(a[0])+99)%99-(order.indexOf(b[0])+99)%99||b[1]-a[1]):e.sort((a,b)=>b[1]-a[1])};
-const genres=tally("genre"),origin=tally("origin",["國內","國外"]),gender=tally("gender",CONFIG.genderOrder),ages=tally("age",CONFIG.ageOrder);
+const B=P.flatMap(p=>p.books),NB=B.length;
+const tally=(arr,order)=>{const m={};arr.forEach(x=>m[x]=(m[x]||0)+1);const e=Object.entries(m);return order?e.sort((a,b)=>(order.indexOf(a[0])+99)%99-(order.indexOf(b[0])+99)%99||b[1]-a[1]):e.sort((a,b)=>b[1]-a[1])};
+const genres=tally(B.flatMap(b=>b.g)),origin=tally(B.map(b=>b.o).filter(Boolean),["華文","翻譯"]),unk=B.filter(b=>!b.o).length;
+const gender=tally(P.map(p=>p.gender).filter(Boolean),CONFIG.genderOrder);
+const st=CONFIG.ageStep||5;
+const ages=(()=>{const m={};P.forEach(p=>{const k=Math.floor(p.age/st)*st;m[k]=(m[k]||0)+1});return Object.keys(m).map(Number).sort((a,b)=>a-b).map(k=>[k+"–"+(k+st-1),m[k]])})();
+const avgAge=(P.reduce((x,p)=>x+p.age,0)/N).toFixed(1);
+const disp=p=>p.books.map(b=>"《"+esc(b.t)+"》").join("<br>"),plain=p=>p.books.map(b=>"《"+b.t+"》").join("＋");
 const pct=(arr)=>{const t=arr.reduce((s,x)=>s+x[1],0),o=arr.map(x=>Math.round(x[1]*100/t));o[o.length-1]+=100-o.reduce((s,x)=>s+x,0);return o};
 const fmtT=ms=>{const s=Math.max(0,Math.floor(ms/1000)),d=Math.floor(s/86400);return(d?d+" 天 ":"")+[Math.floor(s%86400/3600),Math.floor(s%3600/60),s%60].map(v=>String(v).padStart(2,"0")).join(":")};
 
@@ -110,14 +117,14 @@ const S=[
  {g:"linear-gradient(155deg,#12081f,#3d0f4a 55%,#d6336c)",ink:"#fff",fit:1,h:()=>
   '<div style="max-width:220px;margin:0 auto 30px;text-align:center;display:flex;flex-direction:column;gap:8px;text-shadow:0 2px 10px rgba(0,0,0,.7)"><div class="k" style="font-size:13px">'+esc(CONFIG.title)+'</div><div class="h" style="font-size:26px">來看看大家<br>帶來了什麼書</div><div class="sm" id="cdl" style="font-size:12px"></div><div class="sm" style="font-size:12px">點右側繼續 ›</div></div>'},
  {g:"linear-gradient(160deg,#1ed760,#0b8f3d)",ink:"#0b0b0b",bgc:"#1ed760",h:()=>
-  '<div class="k">今年，我們一共交換了</div><div class="big"><span data-c="'+N+'">0</span><small>本書</small></div><div class="sp" id="sp">'+P.map((_,i)=>'<i data-h="'+(35+(i*37)%60)+'%"></i>').join("")+'</div><div class="sm">每一本，都有一位讀者想分享給你</div>'},
+  '<div class="k">今年，我們一共交換了</div><div class="big"><span data-c="'+NB+'">0</span><small>本書</small></div><div class="sp" id="sp">'+B.map((_,i)=>'<i data-h="'+(35+(i*37)%60)+'%"></i>').join("")+'</div><div class="sm">共 '+N+' 份禮物，每一份都有人用心挑選</div>'},
  {g:"linear-gradient(160deg,#6a11cb,#d946ef)",ink:"#fff",h:()=>{const m=genres[0][1];return '<div class="k">書的類型</div><div class="h">「'+esc(genres[0][0])+'」<br>最受歡迎</div>'+genres.slice(0,5).map(([n,c])=>'<div class="row"><span>'+esc(n)+'</span><div class="tr"><b data-w="'+c*100/m+'%"></b></div><span>'+c+'</span></div>').join("")+'<div class="sm">共 '+genres.length+' 種類型</div>'}},
- {g:"linear-gradient(160deg,#ffb347,#ffe259)",ink:"#1a1200",bgc:"#ffe259",h:()=>{const p=pct(origin);return '<div class="k">作者來自哪裡</div><div class="h">'+origin.map(o=>o[0]).join(" vs ")+'</div><div class="big" style="font-size:clamp(70px,24vw,110px)">'+origin.map((o,i)=>'<span><span data-c="'+p[i]+'">0</span>%</span>').join('<small>/</small>')+'</div><div class="split">'+origin.map((o,i)=>'<b data-w="'+p[i]+'%">'+esc(o[0])+' '+o[1]+'</b>').join("")+'</div><div class="sm">'+esc(origin[0][0])+'作者的書佔了 '+p[0]+'%</div>'}},
+ {g:"linear-gradient(160deg,#ffb347,#ffe259)",ink:"#1a1200",bgc:"#ffe259",h:()=>{const p=pct(origin);return '<div class="k">書的來源</div><div class="h">'+origin.map(o=>o[0]).join(" vs ")+'</div><div class="big" style="font-size:clamp(40px,12vw,56px)">'+origin.map((o,i)=>'<span><span data-c="'+p[i]+'">0</span>%</span>').join('<small>/</small>')+'</div><div class="split">'+origin.map((o,i)=>'<b data-w="'+p[i]+'%">'+esc(o[0])+' '+o[1]+'</b>').join("")+'</div><div class="sm">'+origin.map(o=>esc(o[0])+' '+o[1]+' 本').join('・')+(unk?'（另有 '+unk+' 本待確認，未計入）':'')+'</div>'}},
  {g:"linear-gradient(160deg,#1d4ed8,#22d3ee)",ink:"#fff",bgc:"#1d4ed8",h:()=>{
-  const p=pct(gender),m=Math.max(...ages.map(a=>a[1])),top=[...ages].sort((a,b)=>b[1]-a[1])[0];
-  return '<div class="k">參與者組成</div>'+
-  '<div class="k" style="margin-top:6px">男女比</div><div class="big" style="font-size:clamp(52px,16vw,72px)">'+gender.map(g=>g[1]).join('<small>:</small>')+'</div><div class="split" style="height:44px">'+gender.map((g,i)=>'<b data-w="'+p[i]+'%">'+esc(g[0])+' '+p[i]+'%</b>').join("")+'</div>'+
-  '<div class="k" style="margin-top:12px">年齡層・最多的是 '+esc(top[0])+' 歲</div><div class="cols" style="height:170px">'+ages.map(([n,c])=>'<div>'+c+'<i data-h="'+Math.max(6,c*100/m*.8)+'%"></i><span>'+esc(n)+'</span></div>').join("")+'</div>'}},
+  const m=Math.max(...ages.map(a=>a[1])),tops=ages.filter(a=>a[1]===m).map(a=>a[0]);
+  const gs=gender.length?(()=>{const p=pct(gender);return '<div class="k" style="margin-top:6px">男女比</div><div class="big" style="font-size:clamp(52px,16vw,72px)">'+gender.map(g=>g[1]).join('<small>:</small>')+'</div><div class="split" style="height:44px">'+gender.map((g,i)=>'<b data-w="'+p[i]+'%">'+esc(g[0])+' '+p[i]+'%</b>').join("")+'</div>'})():'';
+  return '<div class="k">參與者組成</div>'+gs+
+  '<div class="k" style="margin-top:12px">年齡層・平均 '+avgAge+' 歲，最多的是 '+esc(tops.join("、"))+' 歲</div><div class="cols" style="height:'+(gender.length?170:260)+'px">'+ages.map(([n,c])=>'<div>'+c+'<i data-h="'+Math.max(6,c*100/m*.8)+'%"></i><span>'+esc(n)+'</span></div>').join("")+'</div>'}},
  {g:"linear-gradient(160deg,#0f1f17,#143d2a)",ink:"#fff",final:1,h:()=>
   '<div class="k">最後一步</div><div class="h">輸入你的編號<br>揭曉你拿到的書</div><input id="no" inputmode="numeric" maxlength="3" placeholder="編號"><button class="btn" id="go">開獎</button><div class="sm" id="msg" style="text-align:center"></div>'}
 ];
@@ -160,9 +167,9 @@ async function reveal(i){
   if(drawing)return;drawing=true;const b=P[R[i]],sl=$("sl");
   sl.innerHTML='<div class="k" style="text-align:center">編號 '+esc(P[i].no)+' 號</div><div class="h" style="text-align:center" id="tt">正在幫你抽書…</div><div class="reel spin" id="rl">📚</div><div id="ex"></div>';
   let d=55,last="";const rl=$("rl");
-  while(d<340){let t;do{t=P[Math.floor(Math.random()*N)].book}while(t===last);last=t;rl.textContent="《"+t+"》";await sleep(d);d*=1.1}
-  rl.textContent="《"+b.book+"》";rl.className="reel land";$("tt").textContent="你拿到的是";burst(innerWidth/2,innerHeight*.45,150);
-  $("ex").innerHTML='<div class="tags"><i>'+esc(b.genre)+'</i><i>'+esc(b.origin)+'作者</i>'+(CONFIG.showGiver?'<i>'+esc(b.no)+' 號帶來</i>':'')+'</div><div style="display:grid;gap:10px;margin-top:18px"><button class="btn ghost" id="a1">再看一次動畫</button><button class="btn ghost" id="a2">換個編號</button><button class="btn ghost" id="a3">重看回顧</button></div>';
+  while(d<340){let t;do{t=plain(P[Math.floor(Math.random()*N)])}while(t===last);last=t;rl.textContent=t;rl.style.fontSize=t.length>18?"21px":"";await sleep(d);d*=1.1}
+  const tl=plain(b).length;rl.innerHTML=disp(b);rl.style.fontSize=tl>30?"19px":tl>18?"23px":"";rl.className="reel land";$("tt").textContent="你拿到的是";burst(innerWidth/2,innerHeight*.45,150);
+  $("ex").innerHTML='<div class="tags">'+[...new Set(b.books.flatMap(x=>x.g))].map(g=>'<i>'+esc(g)+'</i>').join("")+[...new Set(b.books.map(x=>x.o).filter(Boolean))].map(o=>'<i>'+esc(o)+'作品</i>').join("")+(CONFIG.showGiver?'<i>'+esc(b.no)+' 號帶來</i>':'')+'</div><div style="display:grid;gap:10px;margin-top:18px"><button class="btn ghost" id="a1">再看一次動畫</button><button class="btn ghost" id="a2">換個編號</button><button class="btn ghost" id="a3">重看回顧</button></div>';
   $("a1").onclick=()=>{drawing=false;reveal(i)};$("a2").onclick=()=>{drawing=false;go(S.length-1)};$("a3").onclick=()=>{drawing=false;go(0)};
   drawing=false;
 }

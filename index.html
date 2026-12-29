@@ -85,7 +85,8 @@ const CONFIG = {
     {no:10, gender:"女", age:39, books:[{t:"紅龜粿",g:["兒童繪本"],o:"華文"},{t:"獅子一起去上學",g:["兒童繪本"],o:"翻譯"}]},
     {no:11, gender:"女", age:28, books:[{t:"逃避自由",g:["心理學"],o:"翻譯"}]},
     {no:12, gender:"男", age:32, books:[{t:"火車",g:["小說"],o:"翻譯"}]},
-    {no:13, gender:"女", age:24, books:[{t:"人生只有兩件事，關你屁事和關我屁事",g:["心理勵志"],o:"華文"}]}
+    {no:13, gender:"女", age:24, books:[{t:"人生只有兩件事，關你屁事和關我屁事",g:["心理勵志"],o:"華文"}]},
+    {no:14, books:[{t:"十日終焉",g:["懸疑推理"],o:"華文"}]}
   ]
 };
 /* ===================================================== */
@@ -106,8 +107,8 @@ const tally=(arr,order)=>{const m={};arr.forEach(x=>m[x]=(m[x]||0)+1);const e=Ob
 const genres=tally(B.flatMap(b=>b.g)),origin=tally(B.map(b=>b.o).filter(Boolean),["華文","翻譯"]),unk=B.filter(b=>!b.o).length;
 const gender=tally(P.map(p=>p.gender).filter(Boolean),CONFIG.genderOrder);
 const st=CONFIG.ageStep||5;
-const ages=(()=>{const m={};P.forEach(p=>{const k=Math.floor(p.age/st)*st;m[k]=(m[k]||0)+1});return Object.keys(m).map(Number).sort((a,b)=>a-b).map(k=>[k+"–"+(k+st-1),m[k]])})();
-const avgAge=(P.reduce((x,p)=>x+p.age,0)/N).toFixed(1);
+const ages=(()=>{const m={};P.filter(p=>typeof p.age==="number").forEach(p=>{const k=Math.floor(p.age/st)*st;m[k]=(m[k]||0)+1});return Object.keys(m).map(Number).sort((a,b)=>a-b).map(k=>[k+"–"+(k+st-1),m[k]])})();
+const AP=P.filter(p=>typeof p.age==="number"),avgAge=(AP.reduce((x,p)=>x+p.age,0)/AP.length).toFixed(1);
 const disp=p=>p.books.map(b=>"《"+esc(b.t)+"》").join("<br>"),plain=p=>p.books.map(b=>"《"+b.t+"》").join("＋");
 const pct=(arr)=>{const t=arr.reduce((s,x)=>s+x[1],0),o=arr.map(x=>Math.round(x[1]*100/t));o[o.length-1]+=100-o.reduce((s,x)=>s+x,0);return o};
 const fmtT=ms=>{const s=Math.max(0,Math.floor(ms/1000)),d=Math.floor(s/86400);return(d?d+" 天 ":"")+[Math.floor(s%86400/3600),Math.floor(s%3600/60),s%60].map(v=>String(v).padStart(2,"0")).join(":")};
